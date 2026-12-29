@@ -21,7 +21,7 @@
     padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 0;
     display: flex; justify-content: space-between; align-items: flex-start;
   }
-  .raceStack { display: flex; flex-direction: column; gap: 5px; width: min(56vw, 210px); }
+  .raceStack { display: flex; flex-direction: column; gap: 5px; width: min(74vw, 275px); }
   .goalTag {
     background: linear-gradient(90deg, #ffde59, #ffbe0b); color: #4a2100; font-size: 10.5px; font-weight: 900;
     letter-spacing: 0.07em; padding: 4px 11px; border-radius: 12px;
@@ -29,15 +29,15 @@
     display: inline-flex; align-items: center; gap: 5px; width: fit-content;
   }
   .bearSticker {
-    background: rgba(255, 255, 255, 0.94); border-radius: 14px; padding: 5px 9px;
-    border: 2.5px solid #fff; box-shadow: 0 4px 12px rgba(30, 55, 110, 0.15);
-    transition: transform 0.16s, background 0.16s;
+    background: rgba(255, 255, 255, 0.94); border-radius: 10px; padding: 4px 6px;
+    border: 2px solid #fff; box-shadow: 0 3px 10px rgba(30, 55, 110, 0.14);
+    transition: transform 0.16s, background 0.16s; min-width: 0;
   }
   .bearSticker.king {
-    background: #fff6c4; border-color: #ffb703; transform: translateX(5px) scale(1.03);
-    box-shadow: 0 5px 15px rgba(255, 183, 3, 0.45);
+    background: #fff6c4; border-color: #ffb703; transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 4px 14px rgba(255, 183, 3, 0.45);
   }
-  .bsTop { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 900; }
+  .bsTop { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; font-size: 9.5px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
   .bsTrack { height: 6px; background: #e8eef7; border-radius: 99px; margin-top: 3px; overflow: hidden; }
   .bsFill { height: 100%; width: 0%; border-radius: 99px; transition: width 0.12s; }
 
@@ -95,7 +95,7 @@
   }
 
   #eventRibbon {
-    position: fixed; left: 50%; top: 31%; transform: translateX(-50%) scale(0.6);
+    position: fixed; left: 50%; top: 21%; transform: translateX(-50%) scale(0.6);
     z-index: 7; pointer-events: none; white-space: normal; text-align: center;
     width: max-content; max-width: calc(100vw - 24px);
     background: linear-gradient(90deg, #ff477e, #ff7b00); color: #fff;
@@ -171,7 +171,7 @@
 <div id="candyHud">
   <div class="raceStack">
     <div class="goalTag"><span>👑 RACE TO 50★</span><span id="bestTag" style="opacity:0.75"></span></div>
-    <div id="ladderBox" style="display:flex;flex-direction:column;gap:5px;"></div>
+    <div id="ladderBox" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;"></div>
   </div>
   <div class="rightCol">
     <div class="squircleBtns">
@@ -391,6 +391,46 @@ const cakePedestal = new THREE.Mesh(
 );
 cakePedestal.position.y = -1.18;
 scene.add(cakePedestal);
+
+// Procedural Lace Bakery Doily Platter beneath the Hex Cake Arena
+function makeDoilyTexture() {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#e6b84c'; c.fillRect(0, 0, 512, 512);
+  const g = c.createRadialGradient(256, 256, 60, 256, 256, 250);
+  g.addColorStop(0, '#fff7e0'); g.addColorStop(0.72, '#f7e1a0'); g.addColorStop(1, '#d8a228');
+  c.fillStyle = g; c.beginPath(); c.arc(256, 256, 248, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 10;
+  c.beginPath(); c.arc(256, 256, 206, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.8)';
+  for (let i = 0; i < 32; i++) {
+    const a = (i / 32) * Math.PI * 2;
+    c.beginPath(); c.arc(256 + Math.cos(a) * 232, 256 + Math.sin(a) * 232, 16, 0, Math.PI * 2); c.fill();
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const doilyDisc = new THREE.Mesh(
+  new THREE.CylinderGeometry(6.8, 7.1, 0.24, 48),
+  new THREE.MeshStandardMaterial({ map: makeDoilyTexture(), roughness: 0.35, metalness: 0.25 })
+);
+doilyDisc.position.y = -0.68; doilyDisc.receiveShadow = true;
+scene.add(doilyDisc);
+
+// Ambient floating pastel party confetti around the cake sky
+const partySprinkles = [];
+const spCols = [0xff477e, 0xffbe0b, 0x00bbf9, 0x9b5de5, 0x06d6a0];
+for (let i = 0; i < 24; i++) {
+  const sm = new THREE.Mesh(
+    new THREE.BoxGeometry(0.16, 0.05, 0.34),
+    new THREE.MeshBasicMaterial({ color: spCols[i % 5] })
+  );
+  const a = (i / 24) * Math.PI * 2;
+  const r = 6.2 + (i % 3) * 1.4;
+  sm.position.set(Math.cos(a) * r, 1.5 + (i % 5) * 1.1, Math.sin(a) * r);
+  scene.add(sm);
+  partySprinkles.push({ m: sm, baseY: sm.position.y, ang: a, r, ph: i * 0.7 });
+}
 
 // Floating 3D Hot-Air Balloons & Puffy Sugar Clouds
 const skyBalloons = [];
@@ -681,7 +721,7 @@ const WIN_PTS = 50;
 let state = 'playing'; // Boots immediately into live action (no static blocking start page!)
 let twoPlayer = false;
 let crown = { holder: null, x: 0, y: 1.4, z: 0, vx: 0, vy: 0, vz: 0, immune: 0 };
-let matchElapsed = 0, crumblePhase = 0, camShake = 0, hitStop = 0, zoomWinner = null;
+let matchElapsed = 0, crumblePhase = 0, meteorTriggered = false, camShake = 0, hitStop = 0, zoomWinner = null;
 let candySpawnTimer = 4.5, idleHintTimer = 0, hasInteracted = false;
 
 function flashRibbon(txt) {
@@ -724,7 +764,7 @@ modeBtn.addEventListener('click', e => {
 });
 
 function resetMatch() {
-  matchElapsed = 0; crumblePhase = 0; zoomWinner = null; hitStop = 0;
+  matchElapsed = 0; crumblePhase = 0; meteorTriggered = false; zoomWinner = null; hitStop = 0;
   candySpawnTimer = 4.0; idleHintTimer = 0;
   victorySheet.style.display = 'none';
   feverPill.classList.remove('active');
@@ -908,6 +948,11 @@ function stepBrawl(dt, now) {
     hexTiles.filter(t => t.ring === 2).forEach((t, i) => {
       if (i % 2 === 0) { t.state = 'warn'; t.timer = 1.8 + i * 0.5; }
     });
+  }
+  if (leadPts >= 28 && !meteorTriggered) {
+    meteorTriggered = true;
+    flashRibbon('SUGAR METEOR SHOWER!! +3 CANDIES!');
+    for (let k = 0; k < 3; k++) setTimeout(() => { if (state === 'playing') spawnPowerCandy(); }, k * 420);
   }
   if ((leadPts >= 34 || matchElapsed > 42) && crumblePhase === 1) {
     crumblePhase = 2;
@@ -1220,6 +1265,11 @@ function animate(now) {
 
   const dt = state === 'ko_zoom' ? rawDt * 0.28 : rawDt;
   skyBalloons.forEach(sb => { sb.group.position.y = sb.baseY + Math.sin(now * 0.0015 + sb.phase) * 0.45; });
+  partySprinkles.forEach(ps => {
+    ps.m.position.y = ps.baseY + Math.sin(now * 0.0022 + ps.ph) * 0.42;
+    ps.m.rotation.x += rawDt * 1.4;
+    ps.m.rotation.y += rawDt * 1.9;
+  });
 
   if (state === 'playing' || state === 'ko_zoom') {
     stepBrawl(dt, now);
